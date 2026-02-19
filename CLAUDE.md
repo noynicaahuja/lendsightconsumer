@@ -6,9 +6,14 @@ This file provides context and conventions for AI assistants (Claude Code and ot
 
 ## Project Overview
 
-**lendsightconsumer** is the consumer-facing application for the LendSight platform — a financial services product that surfaces lending insights to end users. This repository contains the frontend and/or backend services that consumers interact with directly.
+**lendsightconsumer** is the consumer-facing application for the LendSight platform — a financial services product that surfaces lending insights to end users. The application allows consumers to compare financial products (CDs, savings accounts, mortgages, loans) across multiple banks in their region.
 
-> **Note:** This repository was initialized without an initial commit. Update this section as the tech stack and architecture are established.
+The current implementation covers a **Compare CD Rates** dashboard with:
+- A dark sidebar for product navigation
+- Filter controls and sort functionality
+- AI-powered natural language search over rate data
+- Key stat cards (Best APY, Lowest Penalty)
+- A multi-column bank comparison table
 
 ---
 
@@ -17,41 +22,34 @@ This file provides context and conventions for AI assistants (Claude Code and ot
 ```
 lendsightconsumer/
 ├── CLAUDE.md               # This file
-├── README.md               # Project README (add when repo is bootstrapped)
-├── package.json            # Node dependencies (if applicable)
-├── src/                    # Application source code
-│   ├── components/         # UI components (if frontend)
-│   ├── pages/              # Page-level components or route handlers
-│   ├── services/           # API clients and business logic
-│   ├── utils/              # Shared utilities and helpers
-│   └── types/              # TypeScript type definitions
-├── tests/                  # Test suites
-│   ├── unit/               # Unit tests
-│   ├── integration/        # Integration tests
-│   └── e2e/                # End-to-end tests
-├── public/                 # Static assets (if web frontend)
-├── docs/                   # Additional documentation
-└── .github/                # GitHub Actions workflows and PR templates
+├── index.html              # Vite HTML entry point
+├── package.json            # Node dependencies
+├── vite.config.ts          # Vite build configuration
+├── tsconfig.json           # TypeScript configuration
+├── tsconfig.node.json      # TypeScript config for Vite node context
+├── tailwind.config.js      # Tailwind CSS configuration
+├── postcss.config.js       # PostCSS configuration
+└── src/
+    ├── main.tsx            # React app entry point
+    ├── App.tsx             # Root layout (Sidebar + main content)
+    ├── index.css           # Global styles + Tailwind directives
+    └── components/
+        ├── Sidebar.tsx     # Dark sidebar with nav sections and location
+        └── CDComparePage.tsx  # CD rate comparison page (filter bar, stats, AI search, table)
 ```
-
-> Update this tree once the project is bootstrapped with actual directories.
 
 ---
 
 ## Tech Stack
 
-> Fill in once the stack is established. Common patterns for a consumer fintech app:
-
-| Layer       | Technology (expected)        |
-|-------------|------------------------------|
-| Frontend    | React / Next.js / TypeScript |
-| Styling     | Tailwind CSS / CSS Modules   |
-| State       | Redux Toolkit / Zustand      |
-| Backend     | Node.js / Python / Go        |
-| Database    | PostgreSQL / MongoDB         |
-| Auth        | OAuth 2.0 / JWT              |
-| CI/CD       | GitHub Actions               |
-| Testing     | Jest / Vitest / Playwright   |
+| Layer      | Technology                        |
+|------------|-----------------------------------|
+| Framework  | React 18 + TypeScript (strict)    |
+| Build tool | Vite 5                            |
+| Styling    | Tailwind CSS 3                    |
+| State      | Local component state (useState)  |
+| CI/CD      | GitHub Actions (to be configured) |
+| Testing    | (to be configured)                |
 
 ---
 
@@ -59,35 +57,35 @@ lendsightconsumer/
 
 ### Prerequisites
 
-Install the required tools before starting:
-
 ```bash
-# Example — update commands to match the actual stack
-node --version    # v18+ recommended
-npm --version
+node --version   # v18+ required
+npm --version    # v9+ recommended
 ```
 
 ### Setup
 
 ```bash
-# Clone the repo
 git clone https://github.com/noynicaahuja/lendsightconsumer.git
 cd lendsightconsumer
+npm install
+npm run dev      # starts dev server at http://localhost:5173
+```
 
-# Install dependencies
-npm install        # or: yarn / pnpm install / pip install -r requirements.txt
+### Available Scripts
 
-# Copy environment variables
-cp .env.example .env
-# Fill in required values in .env
-
-# Start the development server
-npm run dev
+```bash
+npm run dev        # Vite dev server with HMR
+npm run build      # TypeScript check + Vite production build
+npm run preview    # Serve the production build locally
+npm run lint       # ESLint across src/
+npm run typecheck  # tsc --noEmit (type check without emitting)
 ```
 
 ### Environment Variables
 
-Never commit `.env` files. All required environment variable keys should be documented in `.env.example` with empty or placeholder values. Sensitive values (API keys, secrets, DB credentials) must be injected at deploy time via secrets management.
+No environment variables are required for the current static frontend. When API integration is added:
+- Document all keys in `.env.example` with empty values
+- Never commit `.env` files — inject secrets at deploy time
 
 ---
 
@@ -96,11 +94,11 @@ Never commit `.env` files. All required environment variable keys should be docu
 ### Branching
 
 - **`main`** — production-ready code; protected branch, requires PR + review
-- **`develop`** — integration branch for feature work (if used)
+- **`develop`** — integration branch for feature work
 - **`feature/<short-description>`** — new features
 - **`fix/<short-description>`** — bug fixes
-- **`chore/<short-description>`** — dependency updates, tooling, non-functional changes
-- **`claude/<description>`** — branches created by AI assistants (Claude Code)
+- **`chore/<short-description>`** — dependency updates, tooling
+- **`claude/<description>`** — branches created by Claude Code
 
 ### Commit Messages
 
@@ -108,27 +106,24 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
 <type>(<scope>): <short summary>
-
-[optional body]
-[optional footer]
 ```
 
 **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `ci`
 
 **Examples:**
 ```
-feat(auth): add OAuth2 login flow
-fix(dashboard): resolve null pointer on empty loan list
-chore: upgrade dependencies to latest minor versions
-docs: update CLAUDE.md with project structure
+feat(cd-compare): add AI search bar to rate comparison page
+fix(sidebar): correct active state highlight on nav items
+chore: upgrade Tailwind to v3.4
+docs: update CLAUDE.md with real tech stack
 ```
 
 ### Pull Requests
 
-- Keep PRs focused — one logical change per PR
+- One logical change per PR
 - Link the related GitHub issue in the PR description
-- Require at least one approving review before merge
-- Squash-merge feature branches to keep `main` history clean
+- Require at least one approving review before merging
+- Squash-merge feature branches into `main`
 
 ---
 
@@ -137,103 +132,107 @@ docs: update CLAUDE.md with project structure
 ### General
 
 - Prefer explicit over implicit — name things clearly
-- Avoid abbreviations unless they are universally understood (`id`, `url`, `api`)
+- No `console.log` in committed code
+- Handle errors at boundaries; don't swallow exceptions silently
 - Delete dead code; don't comment it out
-- No `console.log` in committed code (use a structured logger)
-- Handle errors at the boundaries; don't swallow exceptions silently
 
-### TypeScript (if applicable)
+### TypeScript
 
-- Enable `strict` mode in `tsconfig.json`
+- `strict: true` is enabled — all code must satisfy strict checks
 - Prefer `interface` over `type` for object shapes
 - Use `unknown` over `any`; avoid `any` entirely in new code
-- Export types from a central `types/` directory when shared across modules
+- Co-locate types with the component/module that owns them; export shared types from `src/types/`
 
-### Styling (if applicable)
+### Component Conventions
 
-- Follow the established design system — don't introduce one-off styles
-- Use design tokens (colors, spacing, typography) rather than raw values
-- Keep component styles co-located with the component file
+- One component per file; file name matches the component name (PascalCase)
+- Sub-components used only within a single file may be defined in that file (see `CDComparePage.tsx`)
+- Props interfaces are defined immediately above the component
+- Static data (e.g., bank rows, nav items) is declared as typed `const` arrays at the top of the file
+
+### Styling
+
+- Use Tailwind utility classes as the primary styling mechanism
+- Custom design tokens (brand colors, sidebar background) are defined in `tailwind.config.js`
+- Reusable compound styles (`.nav-item`, `.filter-pill`, `.stat-card`) live in `src/index.css` under `@layer components`
+- Avoid inline `style` props except for truly dynamic values (e.g., bank logo color from data)
 
 ### Financial Data Handling
 
-- **Never perform floating-point arithmetic on currency values.** Use integer arithmetic (cents/basis points) or a dedicated decimal library (e.g., `decimal.js`, Python's `Decimal`).
-- Treat all loan amounts, interest rates, and payment figures as sensitive data — log carefully and never expose in client-facing error messages.
-- All monetary display values must pass through a formatting utility that respects locale and currency code.
+- **Never use floating-point arithmetic on currency or rate values.** Use integer arithmetic (basis points) or a decimal library when calculations are needed.
+- All APY/APR/rate values are stored and passed as pre-formatted display strings (e.g., `"2.3% - 4.1%"`) — do not perform math on them without parsing to a proper decimal type first.
+- Never expose raw financial figures in client-facing error messages.
 
 ---
 
 ## Testing
 
-### Running Tests
+> Testing infrastructure is not yet configured. When added:
 
 ```bash
 npm test              # Run all unit tests
-npm run test:watch    # Watch mode during development
-npm run test:e2e      # End-to-end tests (requires running server)
-npm run test:coverage # Generate coverage report
+npm run test:watch    # Watch mode
+npm run test:e2e      # End-to-end tests
+npm run test:coverage # Coverage report
 ```
 
-### Conventions
+### Conventions (target)
 
-- Aim for high coverage on business logic (services, utils, calculations)
-- Unit-test pure functions exhaustively; use integration tests for API boundaries
-- Mock external services (payment providers, credit bureaus) in unit/integration tests
-- E2E tests cover critical user journeys (login, view offers, submit application)
-- Test file naming: `<module>.test.ts` co-located with source, or under `tests/`
+- Unit-test all utility functions and data transformations
+- Integration-test API service calls with mocked responses
+- E2E tests cover: page load, filter interactions, AI search, table rendering
+- Test file naming: `<Component>.test.tsx` co-located with the source file
 
 ---
 
 ## Linting and Formatting
 
 ```bash
-npm run lint          # Run ESLint (or equivalent)
-npm run lint:fix      # Auto-fix lint errors
-npm run format        # Run Prettier (or equivalent)
-npm run typecheck     # TypeScript type checking (tsc --noEmit)
+npm run lint          # ESLint
+npm run typecheck     # TypeScript strict check
 ```
 
-All lint and format checks run in CI. Fix locally before pushing.
+Configure Prettier when added — all formatting checks should run in CI before merge.
 
 ---
 
 ## CI/CD
 
-> Update this section once GitHub Actions workflows are added.
+> GitHub Actions workflows are not yet configured. Planned stages:
 
-Expected pipeline stages:
-
-1. **Lint & Type Check** — fail fast on code quality issues
-2. **Unit Tests** — run on every push and PR
-3. **Integration Tests** — run on PR to `main` / `develop`
-4. **Build** — verify the application compiles successfully
-5. **Deploy Preview** — deploy to a staging environment for PR review (if configured)
-6. **Deploy Production** — triggered on merge to `main` (manual approval recommended)
+1. **Lint & Type Check** — every push and PR
+2. **Unit Tests** — every push and PR
+3. **Build** — verify Vite build succeeds
+4. **Deploy Preview** — PR previews via Vercel/Netlify (if configured)
+5. **Deploy Production** — on merge to `main`
 
 ---
 
 ## Security Considerations
 
-- All user input must be validated and sanitized server-side
+- All user input (AI search, filters) must be validated before being sent to any backend API
 - Use parameterized queries — never interpolate user input into SQL
-- Apply the principle of least privilege to all service accounts and API keys
-- Personally Identifiable Information (PII) and financial data must be encrypted at rest
-- Follow OWASP Top 10 guidelines; prioritize injection, authentication, and data exposure risks
-- Conduct dependency audits regularly (`npm audit` / `pip-audit`)
+- PII and financial data must be encrypted at rest when persisted
+- Follow OWASP Top 10; prioritize injection, authentication, and sensitive data exposure
+- Run `npm audit` regularly and address high/critical vulnerabilities promptly
 
 ---
 
 ## Domain Glossary
 
-| Term          | Meaning                                                  |
-|---------------|----------------------------------------------------------|
-| Consumer      | End user of the LendSight platform                       |
-| Offer         | A loan/credit product presented to the consumer          |
-| APR           | Annual Percentage Rate — the annualized cost of credit   |
-| LTV           | Loan-to-Value ratio                                      |
-| DTI           | Debt-to-Income ratio                                     |
-| Soft pull      | Credit inquiry that does not affect consumer credit score|
-| Hard pull      | Credit inquiry that appears on the consumer credit report|
+| Term              | Meaning                                                       |
+|-------------------|---------------------------------------------------------------|
+| Consumer          | End user of the LendSight platform                            |
+| CD                | Certificate of Deposit — a fixed-term savings product         |
+| APY               | Annual Percentage Yield — effective annual return on deposits |
+| APR               | Annual Percentage Rate — annualized cost of credit            |
+| Relationship Rate | Rate available to existing bank customers                     |
+| Withdrawal Penalty| Fee (in days of interest) for early CD termination            |
+| MMA               | Money Market Account                                          |
+| LTV               | Loan-to-Value ratio                                           |
+| DTI               | Debt-to-Income ratio                                          |
+| Soft pull         | Credit inquiry that does not affect consumer credit score     |
+| Hard pull         | Credit inquiry that appears on the consumer credit report     |
 
 ---
 
@@ -245,9 +244,10 @@ When working in this repository:
 2. **Minimal changes** — make the smallest correct change to satisfy the task; do not refactor surrounding code unless asked
 3. **No secrets** — never hard-code credentials, API keys, or tokens
 4. **Financial precision** — always use integer/decimal math for monetary values; never `float`
-5. **Follow existing patterns** — match the naming, structure, and style of existing code
-6. **Test coverage** — add or update tests for any logic changes
-7. **Update CLAUDE.md** — if you discover conventions, structure, or workflows not documented here, add them
+5. **Follow existing patterns** — match the naming, structure, and Tailwind class style of existing components
+6. **Sub-components** — it is acceptable to define small helper components (icons, cards) in the same file as their parent if they are not reused elsewhere
+7. **Test coverage** — add or update tests for any logic changes (once testing is configured)
+8. **Update CLAUDE.md** — if you discover conventions, structure, or workflows not documented here, add them
 
 ---
 
